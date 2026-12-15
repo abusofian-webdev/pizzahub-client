@@ -6,9 +6,10 @@ import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { UserRole } from "@/types";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
+import { cn } from "@/lib/utils";
 import {
   LayoutDashboard,
   ShoppingBag,
@@ -168,11 +169,14 @@ export default function DashboardShell({ allowedRole, children }: DashboardShell
         <div className="lg:hidden flex items-center justify-between px-4 py-3 border-b border-[#F2E4D5] dark:border-[#33211E] bg-white dark:bg-[#1F1412]">
           <span className="font-semibold capitalize">{allowedRole} Dashboard</span>
           <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
-            <SheetTrigger asChild>
-              <Button variant="outline" size="sm" className="gap-1.5">
-                <Menu className="h-4 w-4" />
-                <span>Menu</span>
-              </Button>
+            <SheetTrigger
+              className={cn(
+                buttonVariants({ variant: "outline", size: "sm" }),
+                "gap-1.5"
+              )}
+            >
+              <Menu className="h-4 w-4" />
+              <span>Menu</span>
             </SheetTrigger>
             <SheetContent side="left" className="w-72 p-0">
               {renderSidebarContent()}
