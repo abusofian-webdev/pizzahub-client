@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { Suspense, useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import api from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
@@ -24,13 +24,14 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 
-export default function MenuItemDetailsPage() {
+function MenuItemDetailsContent() {
   const params = useParams<{ id: string }>();
   const id = params?.id;
   const router = useRouter();
   const { user, loading: authLoading } = useAuth();
   const { isWishlisted, toggleWishlist } = useWishlist();
 
+  const [mounted, setMounted] = useState<boolean>(false);
   const [item, setItem] = useState<MenuItem | null>(null);
   const [activeImage, setActiveImage] = useState<string>("");
   const [loading, setLoading] = useState<boolean>(true);
@@ -48,13 +49,18 @@ export default function MenuItemDetailsPage() {
   const [submittingReview, setSubmittingReview] = useState<boolean>(false);
 
   useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  useEffect(() => {
+    if (!mounted) return;
     if (!authLoading && !user) {
       router.replace("/sign-in");
     }
-  }, [authLoading, user, router]);
+  }, [mounted, authLoading, user, router]);
 
   useEffect(() => {
-    if (!id || authLoading || !user) return;
+    if (!mounted || !id || authLoading || !user) return;
 
     let active = true;
     async function loadItem() {
@@ -96,9 +102,9 @@ export default function MenuItemDetailsPage() {
     return () => {
       active = false;
     };
-  }, [id, authLoading, user]);
+  }, [mounted, id, authLoading, user]);
 
-  if (authLoading || (!user && !authLoading)) {
+  if (!mounted || authLoading || (!user && !authLoading)) {
     return (
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-6">
         <Skeleton className="h-96 w-full rounded-xl" />
@@ -497,5 +503,19 @@ export default function MenuItemDetailsPage() {
         </Card>
       </div>
     </div>
+  );
+}
+
+export default function MenuItemDetailsPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-6">
+          <Skeleton className="h-96 w-full rounded-xl" />
+        </div>
+      }
+    >
+      <MenuItemDetailsContent />
+    </Suspense>
   );
 }
