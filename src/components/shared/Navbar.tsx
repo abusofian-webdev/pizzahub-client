@@ -56,12 +56,14 @@ export default function Navbar() {
       ? "/dashboard/vendor/profile"
       : "/dashboard/customer/profile";
 
-  const navLinkClass = (href: string) =>
-    `text-sm font-medium transition-colors px-2 py-1 rounded-md ${
-      pathname === href
+  const navLinkClass = (href: string) => {
+    const isActive = mounted && pathname === href;
+    return `text-sm font-medium transition-colors px-2 py-1 rounded-md ${
+      isActive
         ? "text-[#D92B2B] dark:text-[#EF4444] font-semibold"
         : "text-[#1F1412]/80 dark:text-[#FFFBF5]/80 hover:text-[#D92B2B] dark:hover:text-[#EF4444]"
     }`;
+};
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-[#F2E4D5] dark:border-[#33211E] bg-[#FFFBF5]/95 dark:bg-[#140D0C]/95 backdrop-blur">
@@ -86,7 +88,7 @@ export default function Navbar() {
             Browse Menu
           </Link>
 
-          {!loading && user && (
+          {mounted && !loading && user && (
             <>
               <Link href={dashboardHref} className={navLinkClass(dashboardHref)}>
                 Dashboard
@@ -122,7 +124,7 @@ export default function Navbar() {
             </Button>
           )}
 
-          {loading ? (
+          {!mounted || loading ? (
             <div className="h-9 w-24 rounded-md bg-[#F2E4D5] dark:bg-[#33211E] animate-pulse" />
           ) : user ? (
             <DropdownMenu>
@@ -138,7 +140,7 @@ export default function Navbar() {
                     {user.name?.charAt(0)?.toUpperCase() || "U"}
                   </AvatarFallback>
                 </Avatar>
-                <span className="hidden sm:inline text-sm font-medium max-w-30px truncate">
+                <span className="hidden sm:inline text-sm font-medium max-w-30 truncate">
                   {user.name}
                 </span>
               </DropdownMenuTrigger>
@@ -221,7 +223,7 @@ export default function Navbar() {
                 >
                   Browse Menu
                 </Link>
-                {user ? (
+                {mounted && user ? (
                   <>
                     <Link
                       href={dashboardHref}
