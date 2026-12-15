@@ -94,7 +94,7 @@ export default function MenuItemCard({ item }: MenuItemCardProps) {
             {item.itemName}
           </h3>
 
-          <p className="text-sm text-[#6B5752] dark:text-[#C7B2AC] line-clamp-2 min-h-[2.5rem]">
+          <p className="text-sm text-[#6B5752] dark:text-[#C7B2AC] line-clamp-2 min-h-10">
             {item.description}
           </p>
 
