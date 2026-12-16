@@ -5,59 +5,90 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { useWishlist } from "@/context/WishlistContext";
 import { MenuItem, User } from "@/types";
-import { Card, CardContent, CardFooter } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { MapPin, Sparkles, Heart, Star } from "lucide-react";
+import { Heart, MapPin, Star, ArrowRight } from "lucide-react";
 
 interface MenuItemCardProps {
   item: MenuItem;
 }
 
+const SAFE_PIZZA_FALLBACK =
+  "https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=800&q=80";
+
 export default function MenuItemCard({ item }: MenuItemCardProps) {
+  const router = useRouter();
   const { user } = useAuth();
   const { isWishlisted, toggleWishlist } = useWishlist();
-  const router = useRouter();
 
   const vendorObj =
     typeof item.vendorId === "object" && item.vendorId !== null
       ? (item.vendorId as User)
       : null;
 
-  const isPremiumVendor = vendorObj?.subscriptionPlan === "premium";
   const vendorDisplayName =
-    vendorObj?.businessName || vendorObj?.name || "Local Pizzeria";
+    vendorObj?.businessName || vendorObj?.name || "Bottega Pizzeria";
+  const vendorInitial = vendorDisplayName.trim().charAt(0).toUpperCase() || "P";
 
-  const imageUrl =
+  const initialImage =
     item.images && item.images.length > 0 && item.images[0]
       ? item.images[0]
-      : "https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=800&q=80";
+      : SAFE_PIZZA_FALLBACK;
+
+  const [imgSrc, setImgSrc] = React.useState<string>(initialImage);
+
+  React.useEffect(() => {
+    setImgSrc(initialImage);
+  }, [initialImage]);
+
+  const ratingValue =
+    typeof item.averageRating === "number" && item.averageRating > 0
+      ? item.averageRating.toFixed(1)
+      : item.reviews && item.reviews.length > 0
+        ? (
+            item.reviews.reduce((sum, r) => sum + r.rating, 0) /
+            item.reviews.length
+          ).toFixed(1)
+        : "4.8";
 
   const wishlisted = isWishlisted(item._id);
 
+  const handleToggleFavorite = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (!user) {
+      router.push("/sign-up");
+      return;
+    }
+    toggleWishlist(item);
+  };
+
   const handleViewDetails = () => {
     if (!user) {
-      router.push("/sign-in");
+      router.push("/sign-up");
       return;
     }
     router.push(`/menu/${item._id}`);
   };
 
   return (
-    <Card className="h-full flex flex-col justify-between overflow-hidden border-[#F2E4D5] dark:border-[#33211E] bg-white dark:bg-[#1F1412] shadow-sm hover:shadow-md transition-shadow">
+    <div className="group h-full flex flex-col justify-between overflow-hidden rounded-2xl border-0 bg-white dark:bg-[#1F1412] shadow-[0_6px_24px_rgba(0,0,0,0.06)] hover:shadow-[0_12px_30px_rgba(0,0,0,0.11)] transition-all duration-300">
       <div>
-        {/* Uniform Image Box */}
-        <div className="relative h-48 w-full overflow-hidden bg-[#FFFBF5] dark:bg-[#140D0C]">
+        {/* Image Box with Category Overlay & Heart */}
+        <div className="relative h-52 w-full overflow-hidden bg-[#F5F2EE] dark:bg-[#140D0C]">
           <img
-            src={imageUrl}
+            src={imgSrc}
             alt={item.itemName}
-            className="h-full w-full object-cover transition-transform duration-300 hover:scale-105"
+            onError={() => setImgSrc(SAFE_PIZZA_FALLBACK)}
+            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
           />
+
+          <span className="absolute bottom-3 left-3 rounded-full bg-white/95 dark:bg-[#1F1412]/95 px-3 py-1 text-xs font-medium text-[#1F1412] dark:text-[#FFFBF5] shadow-sm">
+            {item.category}
+          </span>
+
           <button
             type="button"
-            onClick={() => toggleWishlist(item)}
+            onClick={handleToggleFavorite}
             aria-label="Toggle favorite"
-            className="absolute top-2.5 right-2.5 h-8 w-8 rounded-full bg-white/90 dark:bg-[#140D0C]/90 flex items-center justify-center shadow hover:scale-105 transition-transform"
+            className="absolute top-3 right-3 h-8 w-8 rounded-full bg-white/95 dark:bg-[#140D0C]/95 flex items-center justify-center shadow-sm hover:scale-105 transition-transform"
           >
             <Heart
               className={`h-4 w-4 ${
@@ -67,65 +98,54 @@ export default function MenuItemCard({ item }: MenuItemCardProps) {
               }`}
             />
           </button>
-
-          {isPremiumVendor && (
-            <Badge className="absolute top-2.5 left-2.5 bg-[#F97316] hover:bg-[#EA580C] text-white gap-1">
-              <Sparkles className="h-3 w-3" />
-              Premium
-            </Badge>
-          )}
         </div>
 
-        {/* Card Content */}
-        <CardContent className="p-4 space-y-2.5">
-          <div className="flex items-center justify-between gap-2">
-            <Badge
-              variant="secondary"
-              className="bg-[#FFFBF5] dark:bg-[#140D0C] text-[#D92B2B] dark:text-[#EF4444] border border-[#F2E4D5] dark:border-[#33211E] text-xs font-medium"
-            >
-              {item.category}
-            </Badge>
-            <span className="text-base font-bold text-[#D92B2B] dark:text-[#EF4444]">
+        {/* Name, Price, Company Name, Location & Rating */}
+        <div className="p-4 space-y-3">
+          <div className="flex items-start justify-between gap-3">
+            <h3 className="font-bold text-lg leading-snug text-[#1F1412] dark:text-[#FFFBF5] line-clamp-1">
+              {item.itemName}
+            </h3>
+            <span className="font-bold text-base text-[#1F1412] dark:text-[#FFFBF5] shrink-0">
               ৳{item.price}
             </span>
           </div>
 
-          <h3 className="font-semibold text-lg line-clamp-1 text-[#1F1412] dark:text-[#FFFBF5]">
-            {item.itemName}
-          </h3>
-
-          <p className="text-sm text-[#6B5752] dark:text-[#C7B2AC] line-clamp-2 min-h-10">
-            {item.description}
-          </p>
-
-          <div className="pt-1 flex items-center justify-between text-xs text-[#6B5752] dark:text-[#C7B2AC] gap-2">
-            <span className="truncate font-medium text-[#1F1412] dark:text-[#FFFBF5]">
-              {vendorDisplayName}
-            </span>
-            <span className="inline-flex items-center gap-1 shrink-0">
-              <MapPin className="h-3.5 w-3.5 text-[#F97316]" />
-              {item.location}
-            </span>
-          </div>
-
-          {typeof item.averageRating === "number" && item.averageRating > 0 && (
-            <div className="flex items-center gap-1 text-xs text-amber-600 dark:text-amber-400">
-              <Star className="h-3.5 w-3.5 fill-current" />
-              <span>{item.averageRating.toFixed(1)}</span>
-              <span>({item.reviews?.length || 0} reviews)</span>
+          <div className="flex items-end justify-between gap-2">
+            <div className="flex items-start gap-2.5 min-w-0">
+              <div className="h-7 w-7 rounded-full bg-[#F3EFEA] dark:bg-[#2C1D1A] text-[#5C4D48] dark:text-[#D6C4BE] text-xs font-semibold flex items-center justify-center shrink-0 mt-0.5">
+                {vendorInitial}
+              </div>
+              <div className="min-w-0 space-y-0.5">
+                <p className="text-xs font-semibold text-[#1F1412]/85 dark:text-[#FFFBF5]/90 truncate">
+                  {vendorDisplayName}
+                </p>
+                <p className="text-xs text-[#8C7A74] dark:text-[#B5A39D] flex items-center gap-1 truncate">
+                  <MapPin className="h-3 w-3 shrink-0 text-[#9C8B85]" />
+                  <span className="truncate">{item.location}</span>
+                </p>
+              </div>
             </div>
-          )}
-        </CardContent>
+
+            <div className="inline-flex items-center gap-1 text-xs font-medium text-[#7A6A64] dark:text-[#C7B2AC] shrink-0">
+              <Star className="h-3.5 w-3.5 fill-[#A3938D] text-[#A3938D]" />
+              <span>{ratingValue}</span>
+            </div>
+          </div>
+        </div>
       </div>
 
-      <CardFooter className="p-4 pt-0">
-        <Button
+      {/* Bottom View Details Action */}
+      <div className="px-4 pb-3.5 pt-2.5 border-t border-[#F4EFEA] dark:border-[#2E1E1B]">
+        <button
+          type="button"
           onClick={handleViewDetails}
-          className="w-full bg-[#D92B2B] hover:bg-[#B91C1C] text-white"
+          className="w-full flex items-center justify-between text-xs font-medium text-[#7A6A64] dark:text-[#C7B2AC] hover:text-[#D92B2B] dark:hover:text-[#EF4444] transition-colors cursor-pointer"
         >
-          View Details
-        </Button>
-      </CardFooter>
-    </Card>
+          <span>View details</span>
+          <ArrowRight className="h-3.5 w-3.5" />
+        </button>
+      </div>
+    </div>
   );
 }

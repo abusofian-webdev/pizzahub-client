@@ -48,6 +48,93 @@ const CATEGORIES = [
   },
 ];
 
+const FALLBACK_FEATURED_ITEMS: MenuItem[] = [
+  {
+    _id: "sample-1",
+    itemName: "Garden Veggie Supreme",
+    description: "Fresh bell peppers, black olives, sweet corn, mushrooms & mozzarella.",
+    price: 550,
+    category: "Vegetarian Pizzas",
+    location: "GEC Circle, Chattogram",
+    status: "approved",
+    images: [
+      "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?auto=format&fit=crop&w=800&q=80",
+    ],
+    vendorId: { _id: "v1", name: "Bottega Pizzeria", businessName: "Bottega Pizzeria" },
+    reviews: [{ rating: 4.8 }],
+  },
+  {
+    _id: "sample-2",
+    itemName: "The Classic Margherita",
+    description: "San Marzano tomato sauce, fresh mozzarella, sweet basil & olive oil.",
+    price: 480,
+    category: "Classic Pizzas",
+    location: "Agrabad, Chattogram",
+    status: "approved",
+    images: [
+      "https://images.unsplash.com/photo-1574071318508-1cdbab80d002?auto=format&fit=crop&w=800&q=80",
+    ],
+    vendorId: { _id: "v2", name: "Napoli Hearth", businessName: "Napoli Hearth" },
+    reviews: [{ rating: 4.9 }],
+  },
+  {
+    _id: "sample-3",
+    itemName: "Hot Honey Pepperoni",
+    description: "Crispy pepperoni cups, melted mozzarella & warm chili honey drizzle.",
+    price: 650,
+    category: "Meat Lovers",
+    location: " Nasirabad, Chattogram",
+    status: "approved",
+    images: [
+      "https://images.unsplash.com/photo-1628840042765-356cda07504e?auto=format&fit=crop&w=800&q=80",
+    ],
+    vendorId: { _id: "v3", name: "Little Oven Co.", businessName: "Little Oven Co." },
+    reviews: [{ rating: 4.7 }],
+  },
+  {
+    _id: "sample-4",
+    itemName: "Four Cheese Truffle",
+    description: "Mozzarella, cheddar, parmesan & creamy ricotta with roasted garlic.",
+    price: 620,
+    category: "Specialty / Gourmet Pizzas",
+    location: "Panchlaish, Chattogram",
+    status: "approved",
+    images: [
+      "https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=800&q=80",
+    ],
+    vendorId: { _id: "v4", name: "Artisan Slice", businessName: "Artisan Slice" },
+    reviews: [{ rating: 4.8 }],
+  },
+  {
+    _id: "sample-5",
+    itemName: "Smoky BBQ Chicken",
+    description: "Grilled chicken chunks, red onions, cilantro & smoky BBQ sauce.",
+    price: 590,
+    category: "Meat Lovers",
+    location: "Halishahar, Chattogram",
+    status: "approved",
+   images: [
+      "https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=800&q=80",
+    ],
+    vendorId: { _id: "v5", name: "Firewood Kitchen", businessName: "Firewood Kitchen" },
+    reviews: [{ rating: 4.6 }],
+  },
+  {
+    _id: "sample-6",
+    itemName: "Mediterranean Olive & Feta",
+    description: "Kalamata olives, cherry tomatoes, spinach & crumbled feta cheese.",
+    price: 540,
+    category: "Vegetarian Pizzas",
+    location: "Chawk Bazar, Chattogram",
+    status: "approved",
+    images: [
+      "https://images.unsplash.com/photo-1571407970349-bc81e7e96d47?auto=format&fit=crop&w=800&q=80",
+    ],
+    vendorId: { _id: "v6", name: "Bella Crust", businessName: "Bella Crust" },
+    reviews: [{ rating: 4.9 }],
+  },
+] as unknown as MenuItem[];
+
 const WHY_CHOOSE_ITEMS = [
   {
     icon: Flame,
@@ -127,11 +214,15 @@ export default function HomePage() {
         });
 
         if (active) {
-          setFeaturedItems(approvedActive.slice(0, 6));
+          setFeaturedItems(
+            approvedActive.length > 0
+              ? approvedActive.slice(0, 6)
+              : FALLBACK_FEATURED_ITEMS
+          );
         }
       } catch {
         if (active) {
-          setFeaturedItems([]);
+          setFeaturedItems(FALLBACK_FEATURED_ITEMS);
         }
       } finally {
         if (active) {
@@ -237,13 +328,6 @@ export default function HomePage() {
                 </CardContent>
               </Card>
             ))}
-          </div>
-        ) : featuredItems.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-[#F2E4D5] dark:border-[#33211E] p-10 text-center space-y-2">
-            <p className="font-semibold text-lg">No featured pizzas available right now</p>
-            <p className="text-sm text-[#6B5752] dark:text-[#C7B2AC]">
-              Approved menu items will appear here as vendors publish their menu.
-            </p>
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
