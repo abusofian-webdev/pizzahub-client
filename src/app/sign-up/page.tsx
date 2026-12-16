@@ -4,7 +4,6 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { signUp, signIn } from "@/lib/auth-client";
-import api from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import { Button } from "@/components/ui/button";
 import {
@@ -79,28 +78,29 @@ export default function SignUpPage() {
     }
 
     if (role === "vendor" && !businessName.trim()) {
-      toast.error("Please enter your restaurant / business name for Vendor account.");
+      toast.error(
+        "Please enter your restaurant / business name for Vendor account."
+      );
       return;
     }
 
     try {
       setLoading(true);
+
+      const backendRole = role === "vendor" ? "vendor" : "user";
+
       const res = await signUp.email({
         name: name.trim(),
         email: email.trim(),
         password,
         image: image.trim() || undefined,
-      });
+        role: backendRole,
+      } as Parameters<typeof signUp.email>[0]);
 
       if (res?.error) {
         toast.error(res.error.message || "Registration failed.");
         return;
       }
-
-      await api.patch("/users/role-setup", {
-        role,
-        businessName: role === "vendor" ? businessName.trim() : undefined,
-      });
 
       await refreshUser();
       toast.success("Account created successfully!");
@@ -108,12 +108,14 @@ export default function SignUpPage() {
       if (role === "vendor") {
         router.push("/dashboard/vendor");
       } else {
-        router.push("/dashboard/customer");
+        router.push("/");
       }
     } catch (err: unknown) {
       const msg =
         (err as { response?: { data?: { message?: string } } })?.response?.data
-          ?.message || "Failed to create account.";
+          ?.message ||
+        (err as { message?: string })?.message ||
+        "Failed to create account.";
       toast.error(msg);
     } finally {
       setLoading(false);
@@ -130,7 +132,7 @@ export default function SignUpPage() {
 
       const res = await signIn.social({
         provider: "google",
-        callbackURL: `${origin}/dashboard/customer`,
+        callbackURL: `${origin}/`,
       });
 
       if (res?.error) {
@@ -210,7 +212,9 @@ export default function SignUpPage() {
 
             {role === "vendor" && (
               <div className="space-y-1.5">
-                <Label htmlFor="businessName">Restaurant / Business Name *</Label>
+                <Label htmlFor="businessName">
+                  Restaurant / Business Name *
+                </Label>
                 <Input
                   id="businessName"
                   placeholder="e.g., Napoli Fire Pizza"
@@ -243,7 +247,8 @@ export default function SignUpPage() {
                 required
               />
               <p className="text-xs text-[#6B5752] dark:text-[#C7B2AC]">
-                Must be at least 6 characters with uppercase &amp; lowercase letters.
+                Must be at least 6 characters with uppercase &amp; lowercase
+                letters.
               </p>
             </div>
 
