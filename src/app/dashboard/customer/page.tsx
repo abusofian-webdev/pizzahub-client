@@ -98,11 +98,10 @@ export default function CustomerDashboardPage() {
   ).length;
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] bg-[#FAF7F5] text-[#1F1412] flex flex-col md:flex-row">
+    <div className="min-h-[calc(100vh-4rem)] bg-[#FAF7F5] dark:bg-[#140D0C] text-[#1F1412] dark:text-[#FFFBF5] flex flex-col md:flex-row">
       {/* Left Sidebar */}
-      <aside className="w-full md:w-64 shrink-0 border-b md:border-b-0 md:border-r border-[#EAE2DC] bg-[#FCF9F7] flex flex-col justify-between p-5">
+      <aside className="w-full md:w-64 shrink-0 border-b md:border-b-0 md:border-r border-[#EAE2DC] dark:border-[#33211E] bg-[#FCF9F7] dark:bg-[#1F1412] flex flex-col justify-between p-5">
         <div className="space-y-6">
-          {/* User Profile Header */}
           <div className="flex items-center gap-3">
             <Avatar className="h-10 w-10">
               <AvatarImage src={user.image || ""} alt={user.name || "User"} />
@@ -112,32 +111,33 @@ export default function CustomerDashboardPage() {
             </Avatar>
             <div className="min-w-0">
               <p className="text-sm font-semibold truncate">{user.name}</p>
-              <p className="text-xs text-[#7A6A65]">customer account</p>
+              <p className="text-xs text-[#7A6A65] dark:text-[#C7B2AC]">
+                customer account
+              </p>
             </div>
           </div>
 
-          {/* Workspace Nav */}
           <div className="space-y-1.5">
-            <p className="px-3 text-[11px] font-semibold tracking-wider uppercase text-[#9A8A84]">
+            <p className="px-3 text-[11px] font-semibold tracking-wider uppercase text-[#9A8A84] dark:text-[#9E8A84]">
               Workspace
             </p>
             <Link
               href="/dashboard/customer"
-              className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium bg-[#F1ECE8] text-[#1F1412]"
+              className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium bg-[#F1ECE8] dark:bg-[#2A1B18] text-[#1F1412] dark:text-[#FFFBF5]"
             >
               <LayoutDashboard className="h-4 w-4 text-[#D92B2B]" />
               <span>Overview</span>
             </Link>
             <Link
               href="/dashboard/customer/orders"
-              className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-[#5C4E4A] hover:bg-[#F1ECE8]/70"
+              className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-[#5C4E4A] dark:text-[#C7B2AC] hover:bg-[#F1ECE8]/70 dark:hover:bg-[#2A1B18]/70"
             >
               <ShoppingBag className="h-4 w-4" />
               <span>My Orders</span>
             </Link>
             <Link
               href="/dashboard/customer/wishlist"
-              className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-[#5C4E4A] hover:bg-[#F1ECE8]/70"
+              className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-[#5C4E4A] dark:text-[#C7B2AC] hover:bg-[#F1ECE8]/70 dark:hover:bg-[#2A1B18]/70"
             >
               <Heart className="h-4 w-4" />
               <span>Favorites</span>
@@ -145,14 +145,13 @@ export default function CustomerDashboardPage() {
           </div>
         </div>
 
-        {/* Bottom Sidebar Actions */}
-        <div className="pt-6 mt-6 border-t border-[#EAE2DC] space-y-2">
-          <p className="text-[11px] text-[#9A8A84] px-2">
+        <div className="pt-6 mt-6 border-t border-[#EAE2DC] dark:border-[#33211E] space-y-2">
+          <p className="text-[11px] text-[#9A8A84] dark:text-[#9E8A84] px-2">
             Made for the neighborhood
           </p>
           <Link
             href="/dashboard/customer/profile"
-            className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-sm text-[#5C4E4A] hover:bg-[#F1ECE8]/70"
+            className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-sm text-[#5C4E4A] dark:text-[#C7B2AC] hover:bg-[#F1ECE8]/70 dark:hover:bg-[#2A1B18]/70"
           >
             <UserCog className="h-4 w-4" />
             <span>Profile settings</span>
@@ -160,7 +159,7 @@ export default function CustomerDashboardPage() {
           <button
             type="button"
             onClick={logout}
-            className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-sm text-[#5C4E4A] hover:bg-[#F1ECE8]/70 text-left"
+            className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-sm text-[#5C4E4A] dark:text-[#C7B2AC] hover:bg-[#F1ECE8]/70 dark:hover:bg-[#2A1B18]/70 text-left"
           >
             <LogOut className="h-4 w-4" />
             <span>Sign out</span>
@@ -170,72 +169,73 @@ export default function CustomerDashboardPage() {
 
       {/* Main Content */}
       <main className="flex-1 min-w-0 px-6 sm:px-10 py-8 space-y-8">
-        {/* Top Greeting Row */}
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="space-y-1">
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#C85A4A]">
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#C85A4A] dark:text-[#EF4444]">
               Your Pizza Nights
             </p>
-            <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-[#1F1412]">
+            <h1 className="text-3xl sm:text-4xl font-bold tracking-tight">
               Good {firstName}, here&apos;s the scoop.
             </h1>
-            <p className="text-sm text-[#7A6A65]">
+            <p className="text-sm text-[#7A6A65] dark:text-[#C7B2AC]">
               Your orders and all the good stuff in one place.
             </p>
           </div>
 
           <Link
             href="/dashboard/customer/profile"
-            className="inline-flex items-center gap-2 rounded-xl border border-[#E2D8D2] bg-white px-4 py-2 text-sm font-medium text-[#1F1412] hover:bg-[#F7F2EF] transition"
+            className="inline-flex items-center gap-2 rounded-xl border border-[#E2D8D2] dark:border-[#33211E] bg-white dark:bg-[#1F1412] px-4 py-2 text-sm font-medium hover:bg-[#F7F2EF] dark:hover:bg-[#2A1B18] transition"
           >
             <Pencil className="h-3.5 w-3.5" />
             <span>Edit profile</span>
           </Link>
         </div>
 
-        {/* 4 Stat Cards */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="rounded-2xl border border-[#EAE2DC] bg-white p-5 space-y-2">
-            <p className="text-xs font-medium text-[#7A6A65]">Total orders</p>
-            <p className="text-3xl font-bold text-[#1F1412]">{totalOrders}</p>
+          <div className="rounded-2xl border border-[#EAE2DC] dark:border-[#33211E] bg-white dark:bg-[#1F1412] p-5 space-y-2">
+            <p className="text-xs font-medium text-[#7A6A65] dark:text-[#C7B2AC]">
+              Total orders
+            </p>
+            <p className="text-3xl font-bold">{totalOrders}</p>
             <p className="text-xs text-[#9A8A84]">All-time history</p>
           </div>
 
-          <div className="rounded-2xl border border-[#EAE2DC] bg-white p-5 space-y-2">
-            <p className="text-xs font-medium text-[#7A6A65]">Pending</p>
-            <p className="text-3xl font-bold text-[#1F1412]">{pendingOrders}</p>
+          <div className="rounded-2xl border border-[#EAE2DC] dark:border-[#33211E] bg-white dark:bg-[#1F1412] p-5 space-y-2">
+            <p className="text-xs font-medium text-[#7A6A65] dark:text-[#C7B2AC]">
+              Pending
+            </p>
+            <p className="text-3xl font-bold">{pendingOrders}</p>
             <p className="text-xs text-[#9A8A84]">Awaiting confirmation</p>
           </div>
 
-          <div className="rounded-2xl border border-[#EAE2DC] bg-white p-5 space-y-2">
-            <p className="text-xs font-medium text-[#7A6A65]">Accepted</p>
-            <p className="text-3xl font-bold text-[#1F1412]">{acceptedOrders}</p>
+          <div className="rounded-2xl border border-[#EAE2DC] dark:border-[#33211E] bg-white dark:bg-[#1F1412] p-5 space-y-2">
+            <p className="text-xs font-medium text-[#7A6A65] dark:text-[#C7B2AC]">
+              Accepted
+            </p>
+            <p className="text-3xl font-bold">{acceptedOrders}</p>
             <p className="text-xs text-[#9A8A84]">Being prepared or in</p>
           </div>
 
-          <div className="rounded-2xl border border-[#EAE2DC] bg-white p-5 space-y-2">
-            <p className="text-xs font-medium text-[#7A6A65]">
+          <div className="rounded-2xl border border-[#EAE2DC] dark:border-[#33211E] bg-white dark:bg-[#1F1412] p-5 space-y-2">
+            <p className="text-xs font-medium text-[#7A6A65] dark:text-[#C7B2AC]">
               Rejected / cancelled
             </p>
-            <p className="text-3xl font-bold text-[#1F1412]">{rejectedOrders}</p>
+            <p className="text-3xl font-bold">{rejectedOrders}</p>
             <p className="text-xs text-[#9A8A84]">Not completed</p>
           </div>
         </div>
 
-        {/* Recent Orders Section */}
         <section className="space-y-4">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-xl font-bold text-[#1F1412]">
-                Your recent orders
-              </h2>
-              <p className="text-xs text-[#7A6A65]">
+              <h2 className="text-xl font-bold">Your recent orders</h2>
+              <p className="text-xs text-[#7A6A65] dark:text-[#C7B2AC]">
                 A quick look at what&apos;s happening.
               </p>
             </div>
             <Link
               href="/dashboard/customer/orders"
-              className="inline-flex items-center gap-1 text-sm font-medium text-[#5C4E4A] hover:text-[#D92B2B]"
+              className="inline-flex items-center gap-1 text-sm font-medium text-[#5C4E4A] dark:text-[#C7B2AC] hover:text-[#D92B2B]"
             >
               <span>View all</span>
               <ArrowRight className="h-4 w-4" />
@@ -245,14 +245,14 @@ export default function CustomerDashboardPage() {
           {loadingOrders ? (
             <Skeleton className="h-56 w-full rounded-2xl" />
           ) : orders.length === 0 ? (
-            <div className="rounded-2xl border border-[#EAE2DC] bg-white py-14 px-6 text-center space-y-3">
-              <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl bg-[#F6F1EE] text-[#7A6A65]">
+            <div className="rounded-2xl border border-[#EAE2DC] dark:border-[#33211E] bg-white dark:bg-[#1F1412] py-14 px-6 text-center space-y-3">
+              <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl bg-[#F6F1EE] dark:bg-[#2A1B18] text-[#7A6A65] dark:text-[#C7B2AC]">
                 <UtensilsCrossed className="h-5 w-5" />
               </div>
-              <p className="text-base font-semibold text-[#1F1412]">
+              <p className="text-base font-semibold">
                 Nothing on the table just yet.
               </p>
-              <p className="text-sm text-[#7A6A65] max-w-md mx-auto">
+              <p className="text-sm text-[#7A6A65] dark:text-[#C7B2AC] max-w-md mx-auto">
                 Pick your next favorite and place your first order.
               </p>
               <div className="pt-2">
@@ -265,24 +265,22 @@ export default function CustomerDashboardPage() {
               </div>
             </div>
           ) : (
-            <div className="rounded-2xl border border-[#EAE2DC] bg-white divide-y divide-[#EAE2DC]">
+            <div className="rounded-2xl border border-[#EAE2DC] dark:border-[#33211E] bg-white dark:bg-[#1F1412] divide-y divide-[#EAE2DC] dark:divide-[#33211E]">
               {orders.slice(0, 5).map((order, idx) => (
                 <div
                   key={order._id || order.id || idx}
                   className="flex items-center justify-between px-5 py-4 text-sm"
                 >
                   <div>
-                    <p className="font-semibold text-[#1F1412]">
+                    <p className="font-semibold">
                       {order.itemName || "Pizza Order"}
                     </p>
-                    <p className="text-xs text-[#7A6A65] capitalize">
+                    <p className="text-xs text-[#7A6A65] dark:text-[#C7B2AC] capitalize">
                       Status: {order.status || "pending"}
                     </p>
                   </div>
                   {typeof order.totalPrice === "number" && (
-                    <p className="font-semibold text-[#1F1412]">
-                      ${order.totalPrice.toFixed(2)}
-                    </p>
+                    <p className="font-semibold">${order.totalPrice.toFixed(2)}</p>
                   )}
                 </div>
               ))}
