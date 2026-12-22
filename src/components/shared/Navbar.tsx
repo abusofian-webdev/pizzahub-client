@@ -25,6 +25,7 @@ import {
   User as UserIcon,
   LogOut,
   Heart,
+  ChevronDown,
 } from "lucide-react";
 import { useWishlist } from "@/context/WishlistContext";
 import { cn } from "@/lib/utils";
@@ -42,17 +43,26 @@ export default function Navbar() {
     setMounted(true);
   }, []);
 
-  const dashboardHref =
+  const normalizedRole =
     user?.role === "admin"
-      ? "/dashboard/admin"
+      ? "admin"
       : user?.role === "vendor"
+      ? "vendor"
+      : "customer";
+
+  const displayRole = normalizedRole;
+
+  const dashboardHref =
+    normalizedRole === "admin"
+      ? "/dashboard/admin"
+      : normalizedRole === "vendor"
       ? "/dashboard/vendor"
       : "/dashboard/customer";
 
   const profileHref =
-    user?.role === "admin"
+    normalizedRole === "admin"
       ? "/dashboard/admin"
-      : user?.role === "vendor"
+      : normalizedRole === "vendor"
       ? "/dashboard/vendor/profile"
       : "/dashboard/customer/profile";
 
@@ -63,12 +73,11 @@ export default function Navbar() {
         ? "text-[#D92B2B] dark:text-[#EF4444] font-semibold"
         : "text-[#1F1412]/80 dark:text-[#FFFBF5]/80 hover:text-[#D92B2B] dark:hover:text-[#EF4444]"
     }`;
-};
+  };
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-[#F2E4D5] dark:border-[#33211E] bg-[#FFFBF5]/95 dark:bg-[#140D0C]/95 backdrop-blur">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-        {/* Brand Logo */}
         <Link
           href="/"
           className="flex items-center gap-2 text-xl font-bold tracking-tight text-[#D92B2B] dark:text-[#EF4444] shrink-0"
@@ -79,7 +88,6 @@ export default function Navbar() {
           <span>PizzaHub</span>
         </Link>
 
-        {/* Desktop Nav Links */}
         <nav className="hidden md:flex items-center gap-5">
           <Link href="/" className={navLinkClass("/")}>
             Home
@@ -93,7 +101,7 @@ export default function Navbar() {
               <Link href={dashboardHref} className={navLinkClass(dashboardHref)}>
                 Dashboard
               </Link>
-              {user.role === "customer" && (
+              {normalizedRole === "customer" && (
                 <Link
                   href="/dashboard/customer/wishlist"
                   className={`${navLinkClass("/dashboard/customer/wishlist")} inline-flex items-center gap-1`}
@@ -106,7 +114,6 @@ export default function Navbar() {
           )}
         </nav>
 
-        {/* Right Actions */}
         <div className="flex items-center gap-2.5">
           {mounted && (
             <Button
@@ -131,7 +138,7 @@ export default function Navbar() {
               <DropdownMenuTrigger
                 className={cn(
                   buttonVariants({ variant: "outline" }),
-                  "flex items-center gap-2 pl-2 pr-3 py-1.5 h-auto rounded-full border-[#F2E4D5] dark:border-[#33211E]"
+                  "flex items-center gap-2 pl-2 pr-3 py-1.5 h-auto rounded-full bg-white dark:bg-[#1F1412] border-[#F2E4D5] dark:border-[#33211E] hover:bg-[#FFF5EB] dark:hover:bg-[#2A1B18]"
                 )}
               >
                 <Avatar className="h-7 w-7">
@@ -143,36 +150,43 @@ export default function Navbar() {
                 <span className="hidden sm:inline text-sm font-medium max-w-30 truncate">
                   {user.name}
                 </span>
+                <ChevronDown className="h-3.5 w-3.5 opacity-70" />
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-56">
-                <DropdownMenuLabel className="flex flex-col">
-                  <span className="font-semibold truncate">{user.name}</span>
-                  <span className="text-xs text-muted-foreground capitalize">
-                    Role: {user.role}
+              <DropdownMenuContent
+                align="end"
+                sideOffset={8}
+                className="w-64 rounded-xl bg-[#FFF8F6] dark:bg-[#1F1412] text-[#1F1412] dark:text-[#FFFBF5] border border-[#F2E4D5] dark:border-[#33211E] shadow-[0_10px_30px_rgba(0,0,0,0.12)] p-2"
+              >
+                <DropdownMenuLabel className="flex flex-col px-2.5 py-2">
+                  <span className="text-sm font-bold text-[#1F1412] dark:text-[#FFFBF5] truncate">
+                    {user.name}
+                  </span>
+                  <span className="text-xs text-[#6B5752] dark:text-[#C7B2AC] truncate">
+                    {user.email} · {displayRole}
                   </span>
                 </DropdownMenuLabel>
-                <DropdownMenuSeparator />
+                <DropdownMenuSeparator className="my-1 bg-[#F2E4D5] dark:bg-[#33211E]" />
                 <DropdownMenuItem
                   onClick={() => router.push(dashboardHref)}
-                  className="cursor-pointer flex items-center gap-2"
+                  className="cursor-pointer rounded-lg px-2.5 py-2 text-sm font-medium text-[#1F1412] dark:text-[#FFFBF5] hover:bg-[#FFF5EB] dark:hover:bg-[#2A1B18] focus:bg-[#FFF5EB] dark:focus:bg-[#2A1B18] flex items-center gap-2.5"
                 >
-                  <LayoutDashboard className="h-4 w-4" />
+                  <LayoutDashboard className="h-4 w-4 text-[#6B5752] dark:text-[#C7B2AC]" />
                   <span>Dashboard</span>
                 </DropdownMenuItem>
                 <DropdownMenuItem
                   onClick={() => router.push(profileHref)}
-                  className="cursor-pointer flex items-center gap-2"
+                  className="cursor-pointer rounded-lg px-2.5 py-2 text-sm font-medium text-[#1F1412] dark:text-[#FFFBF5] hover:bg-[#FFF5EB] dark:hover:bg-[#2A1B18] focus:bg-[#FFF5EB] dark:focus:bg-[#2A1B18] flex items-center gap-2.5"
                 >
-                  <UserIcon className="h-4 w-4" />
-                  <span>Profile Settings</span>
+                  <UserIcon className="h-4 w-4 text-[#6B5752] dark:text-[#C7B2AC]" />
+                  <span>Profile settings</span>
                 </DropdownMenuItem>
-                <DropdownMenuSeparator />
+                <DropdownMenuSeparator className="my-1 bg-[#F2E4D5] dark:bg-[#33211E]" />
                 <DropdownMenuItem
                   onClick={logout}
-                  className="cursor-pointer text-[#D92B2B] focus:text-[#D92B2B] flex items-center gap-2"
+                  className="cursor-pointer rounded-lg px-2.5 py-2 text-sm font-medium text-[#6B5752] hover:bg-[#D92B2B]/10 focus:bg-[#D92B2B]/10 focus:text-[#D92B2B] flex items-center gap-2.5"
                 >
                   <LogOut className="h-4 w-4" />
-                  <span>Logout</span>
+                  <span>Sign out</span>
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
@@ -196,7 +210,6 @@ export default function Navbar() {
             </div>
           )}
 
-          {/* Mobile Drawer */}
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger
               aria-label="Open menu"
@@ -207,7 +220,10 @@ export default function Navbar() {
             >
               <Menu className="h-5 w-5" />
             </SheetTrigger>
-            <SheetContent side="right" className="w-72">
+            <SheetContent
+              side="right"
+              className="w-72 bg-[#FFFBF5] dark:bg-[#140D0C] border-l border-[#F2E4D5] dark:border-[#33211E]"
+            >
               <div className="flex flex-col gap-4 mt-6">
                 <Link
                   href="/"
@@ -230,14 +246,14 @@ export default function Navbar() {
                       onClick={() => setOpen(false)}
                       className="text-base font-medium py-1.5"
                     >
-                      Dashboard ({user.role})
+                      Dashboard ({displayRole})
                     </Link>
                     <Link
                       href={profileHref}
                       onClick={() => setOpen(false)}
                       className="text-base font-medium py-1.5"
                     >
-                      Profile Settings
+                      Profile settings
                     </Link>
                     <Button
                       variant="destructive"
@@ -247,7 +263,7 @@ export default function Navbar() {
                       }}
                       className="mt-2"
                     >
-                      Logout
+                      Sign out
                     </Button>
                   </>
                 ) : (

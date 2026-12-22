@@ -203,10 +203,20 @@ export default function SignUpPage() {
                 onChange={(e) =>
                   setRole(e.target.value as "customer" | "vendor")
                 }
-                className="w-full h-10 rounded-md border border-input bg-background px-3 text-sm"
+                className="w-full h-10 rounded-md border border-[#F2E4D5] dark:border-[#33211E] bg-[#FFFBF5] dark:bg-[#140D0C] text-[#1F1412] dark:text-[#FFFBF5] px-3 text-sm outline-none focus:ring-2 focus:ring-[#D92B2B] [color-scheme:light] dark:[color-scheme:dark]"
               >
-                <option value="customer">Customer</option>
-                <option value="vendor">Vendor (Restaurant Owner)</option>
+                <option
+                  value="customer"
+                  className="bg-white dark:bg-[#1F1412] text-[#1F1412] dark:text-[#FFFBF5]"
+                >
+                  Customer
+                </option>
+                <option
+                  value="vendor"
+                  className="bg-white dark:bg-[#1F1412] text-[#1F1412] dark:text-[#FFFBF5]"
+                >
+                  Vendor (Restaurant Owner)
+                </option>
               </select>
             </div>
 

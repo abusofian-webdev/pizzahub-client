@@ -4,229 +4,186 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useWishlist } from "@/context/WishlistContext";
 import api from "@/lib/api";
+import { MenuItem } from "@/types";
+import MenuItemCard from "@/components/menu/MenuItemCard";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { Heart, MapPin, Store, Trash2, ArrowRight } from "lucide-react";
+import { Heart } from "lucide-react";
 
-interface WishlistItem {
-  _id?: string;
-  id?: string;
-  name?: string;
-  category?: string;
-  price?: number | string;
-  location?: string;
-  vendorName?: string;
-  image?: string;
+const VALID_CATEGORIES: MenuItem["category"][] = [
+  "Classic Pizzas",
+  "Vegetarian Pizzas",
+  "Meat Lovers",
+  "Specialty / Gourmet Pizzas",
+  "Sides & Appetizers",
+  "Beverages & Desserts",
+];
+
+function normalizeCategory(value: unknown): MenuItem["category"] {
+  if (
+    typeof value === "string" &&
+    VALID_CATEGORIES.includes(value as MenuItem["category"])
+  ) {
+    return value as MenuItem["category"];
+  }
+  return "Classic Pizzas";
 }
 
-const SAMPLE_WISHLIST_FALLBACK: Record<string, WishlistItem> = {
+const SAMPLE_WISHLIST_FALLBACK: Record<string, Partial<MenuItem>> = {
   "sample-1": {
     _id: "sample-1",
-    name: "Margherita Classic",
-    category: "Vegetarian Pizzas",
-    price: 18,
+    itemName: "The Margherita",
+    category: "Classic Pizzas",
+    price: 16,
     location: "Brooklyn, NY",
-    vendorName: "Bottega Pizzeria",
-    image: "",
+    description: "Classic wood-fired Margherita pizza.",
+    images: [],
+    status: "approved",
+    averageRating: 4.5,
+    vendorId: "demo-vendor",
+    createdAt: "",
   },
   "sample-2": {
     _id: "sample-2",
-    name: "NEW pizza",
+    itemName: "NEW pizza",
     category: "Vegetarian Pizzas",
     price: 400,
     location: "Brooklyn, NY",
-    vendorName: "Bottega Pizzeria",
-    image: "",
+    description: "Fresh vegetarian pizza.",
+    images: [],
+    status: "approved",
+    averageRating: 4.9,
+    vendorId: "demo-vendor",
+    createdAt: "",
   },
 };
 
 export default function CustomerWishlistPage() {
   const wishlistCtx = useWishlist() as {
-    wishlist?: WishlistItem[];
-    removeFromWishlist?: (id: string) => void;
-    toggleWishlist?: (item: WishlistItem) => void;
+    wishlist?: unknown[];
   };
 
   const rawList = Array.isArray(wishlistCtx?.wishlist) ? wishlistCtx.wishlist : [];
-  const [hydratedList, setHydratedList] = useState<WishlistItem[]>(rawList);
+  const [items, setItems] = useState<MenuItem[]>([]);
 
   useEffect(() => {
     let active = true;
 
-    async function hydrateItems() {
+    async function hydrate() {
       if (rawList.length === 0) {
-        if (active) setHydratedList([]);
+        if (active) setItems([]);
         return;
       }
 
       const resolved = await Promise.all(
-        rawList.map(async (entry: any) => {
-          const itemObj =
-            typeof entry === "string" ? { _id: entry, id: entry } : entry || {};
-          const itemId = String(itemObj._id || itemObj.id || "");
+        rawList.map(async (entry) => {
+          const obj: Record<string, unknown> =
+            typeof entry === "string"
+              ? { _id: entry, id: entry }
+              : (entry as Record<string, unknown>) || {};
+          const id = String(obj._id || obj.id || "");
+          const fallback = SAMPLE_WISHLIST_FALLBACK[id] || {};
 
-          if (itemObj.name && itemObj.price !== undefined) {
-            return { ...itemObj, _id: itemId || itemObj._id };
-          }
-
-          if (itemId.startsWith("sample-") && SAMPLE_WISHLIST_FALLBACK[itemId]) {
-            return { ...SAMPLE_WISHLIST_FALLBACK[itemId], ...itemObj };
-          }
-
-          if (itemId) {
+          let fetched: Partial<MenuItem> = {};
+          if (id && !id.startsWith("sample-")) {
             try {
-              const res = await api.get(`/products/${itemId}`);
-              const fetched = res.data?.product || res.data?.item || res.data;
-              if (fetched && (fetched.name || fetched._id)) {
-                return { ...fetched, ...itemObj, name: fetched.name || itemObj.name };
+              const res = await api.get(`/products/${id}`);
+              const data = res.data?.product || res.data?.item || res.data;
+              if (data && typeof data === "object") {
+                fetched = data as Partial<MenuItem>;
               }
             } catch {
-              // fallback below
+              // ignore network errors and fallback below
             }
           }
 
-          return {
-            ...itemObj,
-            _id: itemId,
-            name: itemObj.name || "Pizza Item",
-            category: itemObj.category || "Menu Item",
+          const merged: MenuItem = {
+            _id: id || String(fetched._id || obj._id || ""),
+            itemName: String(
+              fetched.itemName ||
+                obj.itemName ||
+                obj.name ||
+                fallback.itemName ||
+                "Pizza Item"
+            ),
+            category: normalizeCategory(
+              fetched.category ?? obj.category ?? fallback.category
+            ),
+            price: Number(fetched.price ?? obj.price ?? fallback.price ?? 0),
+            location: String(
+              fetched.location || obj.location || fallback.location || ""
+            ),
+            description: String(
+              fetched.description ||
+                obj.description ||
+                fallback.description ||
+                ""
+            ),
+            images: Array.isArray(fetched.images)
+              ? fetched.images
+              : Array.isArray(obj.images)
+              ? (obj.images as string[])
+              : obj.image
+              ? [String(obj.image)]
+              : fallback.images || [],
+            status: (fetched.status ||
+              obj.status ||
+              fallback.status ||
+              "approved") as MenuItem["status"],
+            averageRating: Number(
+              fetched.averageRating ??
+                obj.averageRating ??
+                fallback.averageRating ??
+                0
+            ),
+            vendorId: (fetched.vendorId ??
+              obj.vendorId ??
+              fallback.vendorId ??
+              "") as MenuItem["vendorId"],
+            createdAt: String(
+              fetched.createdAt || obj.createdAt || fallback.createdAt || ""
+            ),
           };
+
+          return merged;
         })
       );
 
-      if (active) {
-        setHydratedList(resolved);
-      }
+      if (active) setItems(resolved);
     }
 
-    hydrateItems();
+    hydrate();
     return () => {
       active = false;
     };
   }, [rawList]);
 
-  const handleRemove = (item: WishlistItem) => {
-    const id = String(item._id || item.id || "");
-    if (typeof wishlistCtx?.removeFromWishlist === "function") {
-      wishlistCtx.removeFromWishlist(id);
-    } else if (typeof wishlistCtx?.toggleWishlist === "function") {
-      wishlistCtx.toggleWishlist(item);
-    }
-  };
-
   return (
-    <div className="min-h-[calc(100vh-4rem)] bg-[#FFFBF5] dark:bg-[#140D0C] text-[#1F1412] dark:text-[#FFFBF5]">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+    <div className="min-h-[calc(100vh-4rem)] bg-[#FAF7F5] dark:bg-[#140D0C] text-[#1F1412] dark:text-[#FFFBF5]">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight flex items-center gap-2">
-              <Heart className="h-6 w-6 text-[#D92B2B] fill-[#D92B2B]" />
-              <span>Favorites ({hydratedList.length})</span>
-            </h1>
-            <p className="text-sm text-[#6B5752] dark:text-[#C7B2AC]">
-              Your saved pizzas and quick order shortcuts.
-            </p>
-          </div>
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight flex items-center gap-2">
+            <Heart className="h-6 w-6 text-[#D92B2B] fill-[#D92B2B]" />
+            <span>Favorites ({items.length})</span>
+          </h1>
           <Link href="/menu">
-            <Button variant="outline" className="border-[#F2E4D5] dark:border-[#33211E]">
-              Browse Menu
-            </Button>
+            <Button variant="outline">Browse Menu</Button>
           </Link>
         </div>
 
-        {hydratedList.length === 0 ? (
-          <Card className="border-[#F2E4D5] dark:border-[#33211E] bg-white dark:bg-[#1F1412]">
-            <CardContent className="py-14 text-center space-y-3">
-              <p className="text-base font-semibold">No favorite items yet.</p>
-              <p className="text-sm text-[#6B5752] dark:text-[#C7B2AC]">
-                Tap the heart icon on any pizza in the menu to save it here.
-              </p>
-              <Link href="/menu" className="inline-block pt-2">
-                <Button className="bg-[#D92B2B] hover:bg-[#B91C1C] text-white">
-                  Browse Menu
-                </Button>
-              </Link>
-            </CardContent>
-          </Card>
+        {items.length === 0 ? (
+          <div className="py-16 text-center space-y-3">
+            <p className="text-base font-semibold">No favorite items yet.</p>
+            <Link href="/menu">
+              <Button className="bg-[#D92B2B] hover:bg-[#B91C1C] text-white">
+                Browse Menu
+              </Button>
+            </Link>
+          </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {hydratedList.map((item, idx) => {
-              const id = String(item._id || item.id || idx);
-              const priceNum = Number(item.price) || 0;
-
-              return (
-                <Card
-                  key={id}
-                  className="overflow-hidden border-[#F2E4D5] dark:border-[#33211E] bg-white dark:bg-[#1F1412] flex flex-col"
-                >
-                  <div className="h-44 w-full bg-[#FFF5EB] dark:bg-[#2A1B18] overflow-hidden flex items-center justify-center">
-                    {item.image ? (
-                      <img
-                        src={item.image}
-                        alt={item.name || "Pizza"}
-                        className="w-full h-full object-cover"
-                      />
-                    ) : (
-                      <span className="text-xs text-[#6B5752] dark:text-[#C7B2AC]">
-                        No image available
-                      </span>
-                    )}
-                  </div>
-
-                  <CardContent className="p-5 flex-1 flex flex-col justify-between space-y-4">
-                    <div className="space-y-2">
-                      <div className="flex items-start justify-between gap-2">
-                        <div>
-                          <p className="text-[11px] uppercase tracking-wider font-semibold text-[#D92B2B] dark:text-[#EF4444]">
-                            {item.category || "Pizza"}
-                          </p>
-                          <h2 className="text-lg font-bold leading-snug">
-                            {item.name || "Pizza Item"}
-                          </h2>
-                        </div>
-                        <p className="text-lg font-bold shrink-0">
-                          ${priceNum.toFixed(2)}
-                        </p>
-                      </div>
-
-                      <div className="space-y-1 text-xs text-[#6B5752] dark:text-[#C7B2AC]">
-                        {item.location && (
-                          <p className="flex items-center gap-1.5">
-                            <MapPin className="h-3.5 w-3.5" />
-                            <span>{item.location}</span>
-                          </p>
-                        )}
-                        {item.vendorName && (
-                          <p className="flex items-center gap-1.5">
-                            <Store className="h-3.5 w-3.5" />
-                            <span>{item.vendorName}</span>
-                          </p>
-                        )}
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-2 pt-2">
-                      <Link href={`/menu/${id}`} className="flex-1">
-                        <Button className="w-full bg-[#D92B2B] hover:bg-[#B91C1C] text-white gap-1.5">
-                          <span>View Details</span>
-                          <ArrowRight className="h-4 w-4" />
-                        </Button>
-                      </Link>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="icon"
-                        aria-label="Remove from favorites"
-                        onClick={() => handleRemove(item)}
-                        className="border-[#F2E4D5] dark:border-[#33211E] text-[#D92B2B]"
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
-                    </div>
-                  </CardContent>
-                </Card>
-              );
-            })}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7">
+            {items.map((item, idx) => (
+              <MenuItemCard key={item._id || idx} item={item} elevated />
+            ))}
           </div>
         )}
       </div>
