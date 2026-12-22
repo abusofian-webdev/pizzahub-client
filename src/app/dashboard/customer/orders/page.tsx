@@ -17,6 +17,7 @@ import {
   UtensilsCrossed,
   Trash2,
   ArrowLeft,
+  XCircle,
 } from "lucide-react";
 
 interface CustomerOrder {
@@ -52,6 +53,17 @@ function getOrderAmount(order: CustomerOrder): number {
   if (typeof order.totalAmount === "number") return order.totalAmount;
   if (typeof order.price === "number") return order.price;
   return 0;
+}
+
+function getStatusBadgeClass(status: string): string {
+  const st = status.toLowerCase();
+  if (["cancelled", "canceled", "rejected"].includes(st)) {
+    return "bg-red-50 text-red-700 border-red-200 dark:bg-red-950/40 dark:text-red-300 dark:border-red-900";
+  }
+  if (st === "pending") {
+    return "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-900";
+  }
+  return "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-900";
 }
 
 export default function CustomerOrdersPage() {
@@ -125,6 +137,41 @@ export default function CustomerOrdersPage() {
       window.removeEventListener("focus", syncLocal);
     };
   }, [user]);
+
+  const handleCancelOrder = async (order: CustomerOrder) => {
+    const orderId = String(order._id || order.id || "");
+    if (!orderId) return;
+
+    if (order.isLocalDemo) {
+      try {
+        const current = readLocalDemoOrders();
+        const updated = current.map((o) =>
+          String(o._id || o.id) === orderId ? { ...o, status: "Cancelled" } : o
+        );
+        localStorage.setItem("pizzahub_demo_orders", JSON.stringify(updated));
+        setOrders((prev) =>
+          prev.map((o) =>
+            String(o._id || o.id) === orderId ? { ...o, status: "Cancelled" } : o
+          )
+        );
+      } catch {
+        
+      }
+      return;
+    }
+
+    try {
+      await api.patch(`/orders/${orderId}`, { status: "cancelled" });
+    } catch {
+      
+    }
+
+    setOrders((prev) =>
+      prev.map((o) =>
+        String(o._id || o.id) === orderId ? { ...o, status: "Cancelled" } : o
+      )
+    );
+  };
 
   const handleRemoveDemoOrder = (orderId?: string) => {
     if (!orderId) return;
@@ -295,6 +342,10 @@ export default function CustomerOrdersPage() {
             {filteredOrders.map((order, idx) => {
               const orderId = String(order._id || order.id || `order-${idx}`);
               const amount = getOrderAmount(order);
+              const statusText = order.status || "confirmed";
+              const isCancelled = ["cancelled", "canceled", "rejected"].includes(
+                statusText.toLowerCase()
+              );
 
               return (
                 <div
@@ -306,8 +357,12 @@ export default function CustomerOrdersPage() {
                       <h2 className="text-base font-bold">
                         {order.itemName || "Pizza Order"}
                       </h2>
-                      <span className="rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-0.5 text-[11px] font-semibold capitalize">
-                        {order.status || "confirmed"}
+                      <span
+                        className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold capitalize ${getStatusBadgeClass(
+                          statusText
+                        )}`}
+                      >
+                        {statusText}
                       </span>
                       {order.isLocalDemo && (
                         <span className="rounded-full bg-[#F6F1EE] dark:bg-[#2A1B18] text-[#6B5752] dark:text-[#C7B2AC] px-2.5 py-0.5 text-[11px] font-medium">
@@ -328,8 +383,20 @@ export default function CustomerOrdersPage() {
                     )}
                   </div>
 
-                  <div className="flex items-center gap-4 self-end sm:self-center">
+                  <div className="flex items-center gap-3 self-end sm:self-center">
                     <p className="text-lg font-bold">${amount.toFixed(2)}</p>
+
+                    {!isCancelled && (
+                      <button
+                        type="button"
+                        onClick={() => handleCancelOrder(order)}
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-100 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300 transition"
+                      >
+                        <XCircle className="h-3.5 w-3.5" />
+                        <span>Cancel</span>
+                      </button>
+                    )}
+
                     {order.isLocalDemo && (
                       <button
                         type="button"

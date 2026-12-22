@@ -31,6 +31,27 @@ export default function DemoCheckoutModal({
   const handlePay = () => {
     setStep("processing");
     setTimeout(() => {
+      const newOrder = {
+        _id: `ord-${Date.now()}`,
+        itemName,
+        vendorName,
+        deliveryDate: deliveryDate || "",
+        deliveryAddress: deliveryAddress || "",
+        totalAmount: amount,
+        price: amount,
+        status: "Confirmed",
+        createdAt: new Date().toISOString(),
+      };
+
+      try {
+        const existingRaw = localStorage.getItem("pizzahub_demo_orders");
+        const existing = existingRaw ? JSON.parse(existingRaw) : [];
+        const updated = [newOrder, ...(Array.isArray(existing) ? existing : [])];
+        localStorage.setItem("pizzahub_demo_orders", JSON.stringify(updated));
+      } catch {
+        // ignore storage errors
+      }
+
       setStep("complete");
       onPaymentSuccess?.();
     }, 900);

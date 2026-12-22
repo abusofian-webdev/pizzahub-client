@@ -24,8 +24,25 @@ interface CustomerOrder {
   id?: string;
   status?: string;
   itemName?: string;
+  vendorName?: string;
+  deliveryDate?: string;
+  deliveryAddress?: string;
   totalPrice?: number;
+  totalAmount?: number;
+  price?: number;
   createdAt?: string;
+}
+
+function readLocalDemoOrders(): CustomerOrder[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = localStorage.getItem("pizzahub_demo_orders");
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
 }
 
 export default function CustomerDashboardPage() {
@@ -43,16 +60,28 @@ export default function CustomerDashboardPage() {
 
   useEffect(() => {
     let active = true;
+
     async function fetchOrders() {
+      const localOrders = readLocalDemoOrders();
+
       try {
         setLoadingOrders(true);
         const res = await api.get("/orders/my-orders");
-        const list: CustomerOrder[] = Array.isArray(res.data)
+        const apiOrders: CustomerOrder[] = Array.isArray(res.data)
           ? res.data
           : res.data?.orders || res.data?.data || [];
-        if (active) setOrders(list);
+
+        const seenIds = new Set(
+          localOrders.map((o) => String(o._id || o.id || "")).filter(Boolean)
+        );
+        const uniqueApiOrders = apiOrders.filter((o) => {
+          const id = String(o._id || o.id || "");
+          return !id || !seenIds.has(id);
+        });
+
+        if (active) setOrders([...localOrders, ...uniqueApiOrders]);
       } catch {
-        if (active) setOrders([]);
+        if (active) setOrders(localOrders);
       } finally {
         if (active) setLoadingOrders(false);
       }
@@ -64,8 +93,29 @@ export default function CustomerDashboardPage() {
       setLoadingOrders(false);
     }
 
+    const handleStorage = () => {
+      if (active) {
+        setOrders((prev) => {
+          const localOrders = readLocalDemoOrders();
+          const localIds = new Set(
+            localOrders.map((o) => String(o._id || o.id || "")).filter(Boolean)
+          );
+          const rest = prev.filter((o) => {
+            const id = String(o._id || o.id || "");
+            return id && !id.startsWith("ord-") && !localIds.has(id);
+          });
+          return [...localOrders, ...rest];
+        });
+      }
+    };
+
+    window.addEventListener("storage", handleStorage);
+    window.addEventListener("focus", handleStorage);
+
     return () => {
       active = false;
+      window.removeEventListener("storage", handleStorage);
+      window.removeEventListener("focus", handleStorage);
     };
   }, [user]);
 
@@ -89,7 +139,7 @@ export default function CustomerDashboardPage() {
     (o) => (o.status || "").toLowerCase() === "pending"
   ).length;
   const acceptedOrders = orders.filter((o) =>
-    ["accepted", "approved", "completed", "delivered"].includes(
+    ["accepted", "approved", "confirmed", "completed", "delivered"].includes(
       (o.status || "").toLowerCase()
     )
   ).length;
@@ -266,24 +316,36 @@ export default function CustomerDashboardPage() {
             </div>
           ) : (
             <div className="rounded-2xl border border-[#EAE2DC] dark:border-[#33211E] bg-white dark:bg-[#1F1412] divide-y divide-[#EAE2DC] dark:divide-[#33211E]">
-              {orders.slice(0, 5).map((order, idx) => (
-                <div
-                  key={order._id || order.id || idx}
-                  className="flex items-center justify-between px-5 py-4 text-sm"
-                >
-                  <div>
-                    <p className="font-semibold">
-                      {order.itemName || "Pizza Order"}
-                    </p>
-                    <p className="text-xs text-[#7A6A65] dark:text-[#C7B2AC] capitalize">
-                      Status: {order.status || "pending"}
-                    </p>
+              {orders.slice(0, 5).map((order, idx) => {
+                const amount =
+                  typeof order.totalPrice === "number"
+                    ? order.totalPrice
+                    : typeof order.totalAmount === "number"
+                    ? order.totalAmount
+                    : typeof order.price === "number"
+                    ? order.price
+                    : null;
+
+                return (
+                  <div
+                    key={order._id || order.id || idx}
+                    className="flex items-center justify-between px-5 py-4 text-sm"
+                  >
+                    <div>
+                      <p className="font-semibold">
+                        {order.itemName || "Pizza Order"}
+                      </p>
+                      <p className="text-xs text-[#7A6A65] dark:text-[#C7B2AC] capitalize">
+                        Status: {order.status || "pending"}
+                        {order.vendorName ? ` · ${order.vendorName}` : ""}
+                      </p>
+                    </div>
+                    {amount !== null && (
+                      <p className="font-semibold">${amount.toFixed(2)}</p>
+                    )}
                   </div>
-                  {typeof order.totalPrice === "number" && (
-                    <p className="font-semibold">${order.totalPrice.toFixed(2)}</p>
-                  )}
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </section>
