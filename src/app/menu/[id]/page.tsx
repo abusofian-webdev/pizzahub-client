@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
+import { useAuth } from "@/context/AuthContext";
 import api from "@/lib/api";
 import { MenuItem } from "@/types";
 import DemoCheckoutModal from "@/components/DemoCheckoutModal";
@@ -97,6 +98,7 @@ function resolveItemImage(data?: DetailsItem | null, id?: string): string {
 export default function MenuItemDetailsPage() {
   const params = useParams<{ id: string }>();
   const router = useRouter();
+  const { user, loading: authLoading } = useAuth();
   const id = params?.id || "";
 
   const [item, setItem] = useState<DetailsItem | null>(null);
@@ -107,7 +109,17 @@ export default function MenuItemDetailsPage() {
   const [instructions, setInstructions] = useState("");
   const [checkoutOpen, setCheckoutOpen] = useState(false);
 
+  // Redirect signed-out users to /sign-up
   useEffect(() => {
+    if (authLoading) return;
+    if (!user) {
+      router.replace("/sign-up");
+    }
+  }, [user, authLoading, router]);
+
+  useEffect(() => {
+    if (authLoading || !user) return;
+
     let active = true;
     async function loadItem() {
       if (!id) return;
@@ -156,14 +168,18 @@ export default function MenuItemDetailsPage() {
     return () => {
       active = false;
     };
-  }, [id]);
+  }, [id, user, authLoading]);
 
   const handlePlaceOrder = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!user) {
+      router.replace("/sign-up");
+      return;
+    }
     setCheckoutOpen(true);
   };
 
-  if (loading) {
+  if (authLoading || !user || loading) {
     return <div className="max-w-5xl mx-auto p-8">Loading item details...</div>;
   }
 
@@ -193,7 +209,7 @@ export default function MenuItemDetailsPage() {
 
       {/* Borderless Elevated Details Layout */}
       <div className="rounded-3xl bg-white dark:bg-[#1F1412] p-5 sm:p-8 shadow-[0_16px_45px_rgba(31,20,18,0.12)] dark:shadow-[0_16px_45px_rgba(0,0,0,0.45)] grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        <div className="lg:col-span-6 rounded-2xl overflow-hidden bg-[#F5EDE8] dark:bg-[#241816] aspect-[4/3] w-full shadow-[0_10px_28px_rgba(31,20,18,0.1)]">
+        <div className="lg:col-span-6 rounded-2xl overflow-hidden bg-[#F5EDE8] dark:bg-[#241816] aspect-4/3 w-full shadow-[0_10px_28px_rgba(31,20,18,0.1)]">
           <img
             src={imgSrc}
             alt={displayName}
