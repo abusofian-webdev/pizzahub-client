@@ -27,32 +27,39 @@ export default function AdminOverviewPage() {
     async function loadAdminStats() {
       try {
         setLoading(true);
-        const [usersRes, itemsRes, txRes] = await Promise.all([
+        const [usersRes, itemsRes, txRes] = await Promise.allSettled([
           api.get("/admin/users"),
           api.get("/admin/products"),
           api.get("/admin/transactions"),
         ]);
 
-        const uList: User[] = Array.isArray(usersRes.data)
-          ? usersRes.data
-          : usersRes.data?.users || [];
-        const iList: MenuItem[] = Array.isArray(itemsRes.data)
-          ? itemsRes.data
-          : itemsRes.data?.items || itemsRes.data?.products || [];
-        const tList: Transaction[] = Array.isArray(txRes.data)
-          ? txRes.data
-          : txRes.data?.transactions || [];
+        const uList: User[] =
+          usersRes.status === "fulfilled"
+            ? Array.isArray(usersRes.value.data)
+              ? usersRes.value.data
+              : usersRes.value.data?.users || []
+            : [];
+
+        const iList: MenuItem[] =
+          itemsRes.status === "fulfilled"
+            ? Array.isArray(itemsRes.value.data)
+              ? itemsRes.value.data
+              : itemsRes.value.data?.items ||
+                itemsRes.value.data?.products ||
+                []
+            : [];
+
+        const tList: Transaction[] =
+          txRes.status === "fulfilled"
+            ? Array.isArray(txRes.value.data)
+              ? txRes.value.data
+              : txRes.value.data?.transactions || []
+            : [];
 
         if (active) {
           setUsers(uList);
           setItems(iList);
           setTransactions(tList);
-        }
-      } catch {
-        if (active) {
-          setUsers([]);
-          setItems([]);
-          setTransactions([]);
         }
       } finally {
         if (active) {
